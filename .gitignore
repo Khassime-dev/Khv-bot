@@ -162,3 +162,6 @@ vite.config.ts.timestamp-*
 .nx/migrate-runs
 session*
 data/pair.key
+data/api.key
+session_*
+data/api.key

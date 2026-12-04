@@ -7,6 +7,7 @@ import makeWASocket, { useMultiFileAuthState, DisconnectReason } from "@whiskeys
 import qrcode from "qrcode-terminal";
 import { lancerWeb } from "./lib/web.js";
 import { obtenirCle } from "./lib/cle.js";
+import { setSock, cleApi } from "./lib/api.js";
 
 
 
@@ -14,6 +15,7 @@ dotenv.config({ path: "config.env" });
 process.env.PAIR_KEY = obtenirCle();
 console.log("🔑 Clé de connexion :", process.env.PAIR_KEY);
 
+console.log("🔌 Clé API :", cleApi());
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PREFIXES = (process.env.PREFIX || ".").split(",").map((s) => s.trim()).filter(Boolean);
@@ -92,6 +94,8 @@ async function start(nom, opts = {}) {
     auth: state,
     logger: pino({ level: "silent" }),
   });
+  setSock(sock);
+
   socks.set(nom, sock);
 
   sock.ev.on("creds.update", saveCreds);
