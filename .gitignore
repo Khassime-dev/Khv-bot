@@ -165,3 +165,5 @@ data/pair.key
 data/api.key
 session_*
 data/api.key
+PROMPT.md
+test-webhook.js

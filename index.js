@@ -8,6 +8,7 @@ import qrcode from "qrcode-terminal";
 import { lancerWeb } from "./lib/web.js";
 import { obtenirCle } from "./lib/cle.js";
 import { setSock, cleApi } from "./lib/api.js";
+import { envoyerWebhook } from "./lib/webhook.js";
 
 
 
@@ -178,6 +179,8 @@ async function start(nom, opts = {}) {
         const jid = m.key.remoteJid;
         if (!jid || jid === "status@broadcast") continue;
         if (m.key.id && sentIds.has(m.key.id)) continue;
+
+        envoyerWebhook(m);
 
         const age = Date.now() / 1000 - Number(m.messageTimestamp || 0);
         dbg(nom, "AGE", Math.round(age), "s");
