@@ -9,6 +9,7 @@ import { lancerWeb } from "./lib/web.js";
 import { obtenirCle } from "./lib/cle.js";
 import { setSock, cleApi } from "./lib/api.js";
 import { envoyerWebhook } from "./lib/webhook.js";
+import { lireReglage } from "./lib/reglages.js";
 
 
 
@@ -23,7 +24,8 @@ const PREFIXES = (process.env.PREFIX || ".").split(",").map((s) => s.trim()).fil
 const SUDO = (process.env.SUDO || "").split(",").map((s) => s.trim()).filter(Boolean);
 const SESSIONS = (process.env.SESSIONS || "session").split(",").map((s) => s.trim()).filter(Boolean);
 const MAX_AGE_SEC = 30;
-const DEBUG = false;
+const DEBUG = process.env.BOT_DEBUG === "1";
+const LOG_LEVEL = process.env.LOG_LEVEL || "silent";
 
 const dbg = (...a) => DEBUG && console.log("[debug]", ...a);
 
@@ -55,6 +57,7 @@ const sentIds = new Set();
 const timers = {};
 const socks = new Map();
 const actives = new Set();
+const connectes = new Map(); // session -> numéro
 const arretes = new Set();
 
 const estDynamique = (nom) => nom.startsWith("session_");
@@ -93,9 +96,13 @@ async function start(nom, opts = {}) {
   const { state, saveCreds } = await useMultiFileAuthState(nom);
   const sock = makeWASocket({
     auth: state,
-    logger: pino({ level: "silent" }),
+    logger: pino({ level: LOG_LEVEL }),
   });
   setSock(sock);
+
+  // Trace des stanzas brutes (messages reçus/en-tête) quand BOT_DEBUG=1
+  sock.ws?.on?.("CB:message", (node) => dbg(nom, "STANZA message", node.attrs));
+  sock.ws?.on?.("CB:notification", (node) => dbg(nom, "STANZA notification", node.attrs));
 
   socks.set(nom, sock);
 
@@ -132,15 +139,41 @@ async function start(nom, opts = {}) {
       qrcode.generate(qr, { small: true });
     }
 
-    if (connection === "open") {
-      log("Bot connecté");
+    
+if (connection === "open") {
+  const num = (sock.user?.id || "").split(":")[0].split("@")[0];
+  const autre = [...connectes.entries()].find(([n, v]) => n !== nom && v === num);
+
+  if (autre) {
+    log(`Le numéro ${num} est déjà actif sur « ${autre[0]} » : session arrêtée (un numéro = une session).`);
+    arretes.add(nom);
+    actives.delete(nom);
+    (async () => {
       if (estDynamique(nom)) {
         try {
-          fs.writeFileSync(marqueur(nom), "1");
+          await sock.logout();
         } catch {}
+        fs.rmSync(path.join(process.cwd(), nom), { recursive: true, force: true });
+      } else {
+        try {
+          sock.end(undefined);
+        } catch {}
+        log(`Pour la retirer définitivement : supprime le dossier ${nom}/ ou enlève-la de SESSIONS.`);
       }
-    }
+    })();
+    return;
+  }
 
+  connectes.set(nom, num);
+  log("Bot connecté :", num);
+  if (estDynamique(nom)) {
+    try {
+      fs.writeFileSync(marqueur(nom), "1");
+    } catch {}
+  }
+}
+
+ connectes.delete(nom);
     if (connection === "close") {
       if (arretes.has(nom)) return;
       const code = lastDisconnect?.error?.output?.statusCode;
@@ -170,21 +203,48 @@ async function start(nom, opts = {}) {
 
   // ----- Messages -----
   sock.ev.on("messages.upsert", async ({ messages, type }) => {
-    dbg(nom, "EVENT", type, messages.length);
+    dbg(
+      nom,
+      "EVENT",
+      type,
+      messages.map((m) => ({
+        id: m.key?.id,
+        fromMe: m.key?.fromMe,
+        jid: m.key?.remoteJid,
+        aMessage: !!m.message,
+        ts: m.messageTimestamp,
+      }))
+    );
     if (type !== "notify" && type !== "append") return;
 
     for (const m of messages) {
       try {
         if (!m?.message) continue;
         const jid = m.key.remoteJid;
-        if (!jid || jid === "status@broadcast") continue;
-        if (m.key.id && sentIds.has(m.key.id)) continue;
+        if (!jid) continue;
+if (jid === "status@broadcast") {
+  if (lireReglage("statusAuto") && !m.key.fromMe) {
+    try {
+      await sock.readMessages([m.key]);
+    } catch {}
+  }
+  continue;
+}
 
-        envoyerWebhook(m);
+        if (m.key.id && sentIds.has(m.key.id)) continue;
 
         const age = Date.now() / 1000 - Number(m.messageTimestamp || 0);
         dbg(nom, "AGE", Math.round(age), "s");
         if (age > MAX_AGE_SEC) continue;
+
+        const reponseWebhook = await envoyerWebhook(m);
+        if (reponseWebhook) {
+          try {
+            await reply(jid, { text: reponseWebhook }, m);
+          } catch (e) {
+            console.error(`[${nom}] Erreur envoi réponse webhook :`, e.message);
+          }
+        }
 
         const text = getText(unwrap(m.message)).trim();
         dbg(nom, "TEXTE", JSON.stringify(text));
@@ -221,6 +281,11 @@ async function start(nom, opts = {}) {
 function lier(numero) {
   return new Promise((resolve, reject) => {
     const nom = `session_${numero}`;
+    const chiffres = String(numero).replace(/\D/g, "");
+if ([...connectes.values()].includes(chiffres)) {
+  return reject(new Error("Ce numéro a déjà une session active."));
+}
+
     if (actives.has(nom) || estLie(nom)) {
       return reject(new Error("Ce numéro est déjà lié."));
     }

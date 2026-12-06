@@ -1,38 +1,67 @@
-// PARTIE 2 : MENU
-// Commande : .menu
+const ORDRE = ["Général", "Groupe", "Fun", "Outils", "Média"];
 
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath, pathToFileURL } from 'url';
-
-const dossier = path.dirname(fileURLToPath(import.meta.url));
-
-export default {
-  name: 'menu',
-  pattern: 'menu',
-  desc: 'Affiche la liste des commandes',
-  run: async ({ sock, m, jid }) => {
-    const fichiers = fs
-      .readdirSync(dossier)
-      .filter((f) => f.endsWith('.js'))
-      .sort();
-
-    const lignes = [];
-    for (const f of fichiers) {
-      let cmd = f.replace('.js', '');
-      let desc = '';
-      try {
-        const mod = await import(pathToFileURL(path.join(dossier, f)).href);
-        const p = mod.default;
-        if (p && typeof p.pattern === 'string') cmd = p.pattern;
-        else if (p && typeof p.name === 'string') cmd = p.name;
-        if (p && typeof p.desc === 'string') desc = p.desc;
-      } catch {}
-      lignes.push(`• .${cmd}${desc ? ' : ' + desc : ''}`);
-    }
-
-    const texte = `📋 *Galsen-Khv-bot*\n\n${lignes.join('\n')}`;
-    await sock.sendMessage(jid, { text: texte }, { quoted: m });
-  },
+const ICONES = {
+  Général: "🏠",
+  Groupe: "👥",
+  Fun: "🎉",
+  Outils: "🛠️",
+  Média: "📷",
+  Autres: "📦",
 };
 
+const canonique = (categorie) => {
+  if (!categorie) return "Autres";
+  const trouvee = ORDRE.find((o) => o.toLowerCase() === categorie.toLowerCase());
+  return trouvee || categorie;
+};
+
+const rang = (categorie) => {
+  if (categorie === "Autres") return 999;
+  const i = ORDRE.findIndex((o) => o.toLowerCase() === categorie.toLowerCase());
+  return i === -1 ? 100 : i;
+};
+
+export default {
+  name: "menu",
+  category: "Général",
+  desc: "Afficher la liste des commandes",
+  run: async ({ plugins, PREFIX }) => {
+    const groupes = new Map();
+
+    for (const p of plugins.values()) {
+      const cat = canonique(p.category);
+      if (!groupes.has(cat)) groupes.set(cat, []);
+      groupes.get(cat).push(p);
+    }
+
+    const titres = [...groupes.keys()].sort(
+      (a, b) => rang(a) - rang(b) || a.localeCompare(b)
+    );
+
+    const nom = process.env.BOT_NAME || "Khv-bot";
+
+    let out =
+      `╭─── *${nom}* ───╮\n` +
+      `Préfixe : ${PREFIX}\n` +
+      `Commandes : ${plugins.size}\n` +
+      `╰────────────────╯`;
+
+    for (const titre of titres) {
+      const liste = groupes.get(titre).sort((a, b) => a.name.localeCompare(b.name));
+      if (!liste.length) continue;
+
+      const icone = ICONES[titre] || "📌";
+      out += `\n\n*${icone} ${titre.toUpperCase()}*`;
+      out +=
+        "\n" +
+        liste
+          .map((p) => {
+            const desc = p.desc || p.description;
+            return `• ${PREFIX}${p.name}${desc ? ` : ${desc}` : ""}`;
+          })
+          .join("\n");
+    }
+
+    return out;
+  },
+};

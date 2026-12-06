@@ -38,11 +38,10 @@ Tu peux ajouter ces variables chez ton hébergeur :
 | `PREFIX` | Préfixes des commandes (ex : `.,!`) |
 | `SUDO` | Numéros administrateurs, séparés par des virgules |
 | `PAIR_KEY` | Ta propre clé de connexion (sinon elle est générée) |
-| `WEBHOOK_URL` | URL qui reçoit chaque message entrant en POST JSON (laisser vide pour désactiver) |
+| `WEBHOOK_URL` | URL qui reçoit chaque message entrant en POST JSON. Si elle répond en 200 avec `{"reponse":"..."}`, le bot envoie ce texte dans la conversation (en citant le message). Laisser vide pour désactiver. |
 
 ## 🧩 Ajouter des commandes
-Chaque commande est un fichier dans le dossier `plugins/`. Ajoute un fichier, relance le bot, et il est chargé tout seul.
-
+Chaque commande est un fichier dans le dossier `plugins/`. Ajoute un fichier, relance le bot, et il est chargé tout
 ## ❓ Problèmes fréquents
 - **Je n'ai pas de clé** : regarde les logs au démarrage.
 - **Le code ne s'affiche pas** : vérifie le numéro (indicatif inclus, sans `+`) et la clé.

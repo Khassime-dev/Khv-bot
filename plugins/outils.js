@@ -12,6 +12,7 @@ const formatUptime = (s) => {
 
 export default {
   name: 'botinfo',
+  category: "Outils",
   pattern: 'botinfo',
   desc: 'Infos techniques du bot',
   run: async ({ sock, m, jid }) => {
