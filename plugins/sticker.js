@@ -1,5 +1,21 @@
-import { Sticker, StickerTypes } from "wa-sticker-formatter";
+import fs from "fs";
+import { Sticker, StickerTypes, setFfmpegPath } from "wa-sticker-formatter";
 import { findMedia, download } from "../lib/media.js";
+
+// ffmpeg embarqué (binaire npm, sans compilation) pour les stickers vidéo.
+let ffmpegDispo = false;
+try {
+  const inst = await import("@ffmpeg-installer/ffmpeg");
+  const bin = inst.default?.path || inst.path;
+  if (bin && fs.existsSync(bin)) {
+    setFfmpegPath(bin);
+    ffmpegDispo = true;
+  }
+} catch {
+  ffmpegDispo = false;
+}
+
+const INDISPONIBLE = "❌ Fonction indisponible sur ce serveur.";
 
 export default {
   name: "sticker",
@@ -15,14 +31,21 @@ export default {
     if (found.type === "videoMessage" && secondes > 10) {
       return "❌ Vidéo trop longue (10 secondes maximum).";
     }
+    if (found.type === "videoMessage" && !ffmpegDispo) return INDISPONIBLE;
 
-    const buffer = await download(sock, found);
-    const sticker = new Sticker(buffer, {
-      pack: args.join(" ") || "Khv-bot",
-      author: "Khv",
-      type: StickerTypes.FULL,
-      quality: 50,
-    });
-    await reply(jid, await sticker.toMessage(), m);
+    try {
+      const buffer = await download(sock, found);
+      const sticker = new Sticker(buffer, {
+        pack: args.join(" ") || "Khv-bot",
+        author: "Khv",
+        type: StickerTypes.FULL,
+        quality: 50,
+      });
+      await reply(jid, await sticker.toMessage(), m);
+    } catch (e) {
+      // Conversion impossible : on répond au lieu de planter.
+      console.error("[sticker]", e.message);
+      return found.type === "videoMessage" ? INDISPONIBLE : "❌ Échec de la création du sticker, réessaie.";
+    }
   },
 };

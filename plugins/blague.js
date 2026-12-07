@@ -8,8 +8,6 @@ function suivante() {
   return paquet.pop();
 }
 
-console.log("Blagues disponibles :", toutes.length);
-
 export default {
   name: "blague",
   category: "Fun",
