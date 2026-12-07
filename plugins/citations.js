@@ -68,6 +68,6 @@ export default {
         : `📭 Aucune citation « ${cle} » pour le moment.`;
     }
 
-    return formater(citation);
+    return `${formater(citation)}\n\n💡 Tape .explique pour le contexte.`;
   },
 };

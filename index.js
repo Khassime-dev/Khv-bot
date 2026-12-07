@@ -6,12 +6,16 @@ import { creerGestionnaire } from "./lib/sessions.js";
 import { lancerWeb } from "./lib/web.js";
 import { obtenirCle } from "./lib/cle.js";
 import { loadCoranCitations } from "./lib/citations.js";
+import { installerJournal } from "./lib/journal.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Variables d'environnement d'abord, config.env en secours (jamais l'inverse :
 // dotenv ne remplace pas une variable déjà définie, et le bot démarre sans config.env).
 dotenv.config({ path: path.join(__dirname, "config.env"), quiet: true });
+
+// Journal de bord (logs/bot.log) : s'installe avant tout log, alimente .logs.
+installerJournal();
 
 // Dossiers de données créés automatiquement s'ils manquent.
 for (const dossier of ["data", "tmp"]) {
