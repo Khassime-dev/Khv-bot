@@ -1,79 +1,48 @@
-import { downloadContentFromMessage } from "@whiskeysockets/baileys";
-import { lireCache } from "../lib/viewonce.js";
+import { recuperer, deballer } from "../lib/vv.js";
 
-const TYPES = { imageMessage: "image", videoMessage: "video", audioMessage: "audio" };
-
-function deballer(msg) {
-  let x = msg;
-  for (let i = 0; i < 5; i++) {
-    const inner =
-      x?.ephemeralMessage?.message ||
-      x?.viewOnceMessage?.message ||
-      x?.viewOnceMessageV2?.message ||
-      x?.viewOnceMessageV2Extension?.message ||
-      x?.documentWithCaptionMessage?.message;
-    if (!inner) break;
-    x = inner;
-  }
-  return x;
-}
-
-function contenuDepuisCache(entree) {
-  if (entree.type === "audio") {
+// Construit le contenu WhatsApp à renvoyer selon le type capturé.
+function contenuDepuis(meta, buffer) {
+  if (meta.type === "audio") {
     return {
-      audio: entree.buffer,
-      mimetype: entree.mimetype || "audio/ogg; codecs=opus",
-      ptt: !!entree.ptt,
+      audio: buffer,
+      mimetype: meta.mimetype || "audio/ogg; codecs=opus",
+      ptt: !!meta.ptt,
     };
   }
-  if (entree.type === "video") return { video: entree.buffer, caption: entree.legende || "" };
-  return { image: entree.buffer, caption: entree.legende || "" };
+  if (meta.type === "video") return { video: buffer, caption: meta.caption || "" };
+  return { image: buffer, caption: meta.caption || "" };
 }
 
 export default {
   name: "vv",
   category: "Outils",
-  desc: "Ouvrir une vue unique (réponds avec .vv ou .vv me)",
+  desc: "Renvoyer un média à vue unique déjà capturé (.vv, .vv moi)",
   admin: true,
   run: async ({ sock, m, jid, args, reply }) => {
-    const ctx = deballer(m.message)?.extendedTextMessage?.contextInfo;
-    const cite = deballer(ctx?.quotedMessage);
-    const cle = Object.keys(TYPES).find((k) => cite?.[k]);
-    const prive = (args[0] || "").toLowerCase() === "moi";
-    const dest = prive ? sock.user.id.split(":")[0].split("@")[0] + "@s.whatsapp.net" : jid;
+    // contextInfo du message cité (.vv doit être une réponse).
+    const enveloppe = deballer(m.message).contenu;
+    const ctx =
+      enveloppe?.extendedTextMessage?.contextInfo ||
+      enveloppe?.imageMessage?.contextInfo ||
+      enveloppe?.videoMessage?.contextInfo;
+    const id = ctx?.stanzaId;
 
-    // 1) Média déjà capturé à la réception (cache 1 h) : envoi immédiat.
-    const entree = ctx?.stanzaId ? lireCache(ctx.stanzaId) : null;
-    if (entree) {
-      try {
-        await reply(dest, contenuDepuisCache(entree), prive ? undefined : m);
-        return;
-      } catch (e) {
-        console.error("[vv]", e.message);
-        // On retente par le téléchargement direct ci-dessous.
-      }
+    if (!id) {
+      return "Réponds à un message à vue unique (photo, vidéo ou vocal) avec .vv";
     }
 
-    if (!cle) return "Réponds à un message à vue unique (photo, vidéo ou vocal) avec .vv";
+    // Copie sauvée sur disque à la réception du média.
+    const entree = recuperer(id);
+    if (!entree) return "Ce média n'a pas été capturé à sa réception.";
 
-    const media = cite[cle];
+    const prive = (args[0] || "").toLowerCase() === "moi";
+    const dest = prive ? `${String(sock.user.id).split(":")[0]}@s.whatsapp.net` : jid;
+
     try {
-      const flux = await downloadContentFromMessage(media, TYPES[cle]);
-      const morceaux = [];
-      for await (const c of flux) morceaux.push(c);
-      const buffer = Buffer.concat(morceaux);
-
-      const contenu =
-        cle === "imageMessage"
-          ? { image: buffer, caption: media.caption || "" }
-          : cle === "videoMessage"
-          ? { video: buffer, caption: media.caption || "" }
-          : { audio: buffer, mimetype: media.mimetype || "audio/ogg; codecs=opus", ptt: !!media.ptt };
-
-      await reply(dest, contenu, prive ? undefined : m);
+      await reply(dest, contenuDepuis(entree.info, entree.buffer), prive ? undefined : m);
     } catch (e) {
-      console.error("[vv]", e.message);
-      return "Impossible de récupérer ce média (expiré ou supprimé).";
+      console.error("[vv]", e?.message || e);
+      return "Impossible de renvoyer ce média (copie illisible ou trop ancienne).";
     }
   },
 };

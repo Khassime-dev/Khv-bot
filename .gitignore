@@ -168,6 +168,7 @@ session_*/
 data/pair.key
 data/api.key
 data/sessions/
+data/vv/
 tmp/
 
 # Fichiers locaux
