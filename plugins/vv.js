@@ -1,4 +1,5 @@
 import { downloadContentFromMessage } from "@whiskeysockets/baileys";
+import { lireCache } from "../lib/viewonce.js";
 
 const TYPES = { imageMessage: "image", videoMessage: "video", audioMessage: "audio" };
 
@@ -17,6 +18,18 @@ function deballer(msg) {
   return x;
 }
 
+function contenuDepuisCache(entree) {
+  if (entree.type === "audio") {
+    return {
+      audio: entree.buffer,
+      mimetype: entree.mimetype || "audio/ogg; codecs=opus",
+      ptt: !!entree.ptt,
+    };
+  }
+  if (entree.type === "video") return { video: entree.buffer, caption: entree.legende || "" };
+  return { image: entree.buffer, caption: entree.legende || "" };
+}
+
 export default {
   name: "vv",
   category: "Outils",
@@ -26,6 +39,21 @@ export default {
     const ctx = deballer(m.message)?.extendedTextMessage?.contextInfo;
     const cite = deballer(ctx?.quotedMessage);
     const cle = Object.keys(TYPES).find((k) => cite?.[k]);
+    const prive = (args[0] || "").toLowerCase() === "moi";
+    const dest = prive ? sock.user.id.split(":")[0].split("@")[0] + "@s.whatsapp.net" : jid;
+
+    // 1) Média déjà capturé à la réception (cache 1 h) : envoi immédiat.
+    const entree = ctx?.stanzaId ? lireCache(ctx.stanzaId) : null;
+    if (entree) {
+      try {
+        await reply(dest, contenuDepuisCache(entree), prive ? undefined : m);
+        return;
+      } catch (e) {
+        console.error("[vv]", e.message);
+        // On retente par le téléchargement direct ci-dessous.
+      }
+    }
+
     if (!cle) return "Réponds à un message à vue unique (photo, vidéo ou vocal) avec .vv";
 
     const media = cite[cle];
@@ -42,8 +70,6 @@ export default {
           ? { video: buffer, caption: media.caption || "" }
           : { audio: buffer, mimetype: media.mimetype || "audio/ogg; codecs=opus", ptt: !!media.ptt };
 
-      const prive = (args[0] || "").toLowerCase() === "moi";
-      const dest = prive ? sock.user.id.split(":")[0].split("@")[0] + "@s.whatsapp.net" : jid;
       await reply(dest, contenu, prive ? undefined : m);
     } catch (e) {
       console.error("[vv]", e.message);
