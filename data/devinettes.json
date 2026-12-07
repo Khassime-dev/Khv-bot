@@ -1,0 +1,61 @@
+[
+  {
+    "q": "Je vole sans ailes et je pleure sans yeux. Qui suis-je ?",
+    "a": ["un nuage", "nuage", "le nuage"]
+  },
+  {
+    "q": "Plus on en prend, plus on en laisse derrière soi. Qu'est-ce ?",
+    "a": ["des pas", "pas", "le pas"]
+  },
+  {
+    "q": "J'ai des doigts mais je ne peux rien saisir. Qui suis-je ?",
+    "a": ["un gant", "gant", "les gants"]
+  },
+  {
+    "q": "Qu'est-ce qui a des dents mais qui ne mord jamais ?",
+    "a": ["un peigne", "peigne", "le peigne"]
+  },
+  {
+    "q": "Qu'est-ce qui a une tête mais pas de corps ?",
+    "a": ["une epingle", "epingle", "l'epingle"]
+  },
+  {
+    "q": "Qu'est-ce qui a des jambes mais qui ne peut pas marcher ?",
+    "a": ["une table", "table", "la table"]
+  },
+  {
+    "q": "Qu'est-ce qu'on trouve au milieu de Paris ?",
+    "a": ["le r", "la lettre r", "r"],
+    "exp": "P-a-r-i-s : la lettre « r » est bien au milieu."
+  },
+  {
+    "q": "Qu'est-ce qui a un cou mais pas de tête ?",
+    "a": ["une bouteille", "bouteille", "la bouteille"]
+  },
+  {
+    "q": "Qu'est-ce qui se casse sans tomber et sans qu'on y touche ?",
+    "a": ["le silence", "silence"]
+  },
+  {
+    "q": "Qu'est-ce qui a des feuilles mais qui n'est pas un arbre ?",
+    "a": ["un livre", "livre", "les livres"]
+  },
+  {
+    "q": "Qu'est-ce qui devient mou quand on le sèche ?",
+    "a": ["une eponge", "eponge", "l'eponge"]
+  },
+  {
+    "q": "Je peux remplir une pièce entière sans peser rien. Qui suis-je ?",
+    "a": ["la lumiere", "lumiere", "une lumiere"]
+  },
+  {
+    "q": "Combien de lettres compte le mot « le Havre » ?",
+    "a": ["3", "trois"],
+    "exp": "Seulement trois lettres : L, E, R."
+  },
+  {
+    "q": "Qu'est-ce qui a une queue mais pas de corps ?",
+    "a": ["une piece", "piece", "la piece"],
+    "exp": "Une pièce de monnaie : elle a une « queue » (une face) mais pas de corps."
+  }
+]

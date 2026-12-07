@@ -173,3 +173,4 @@ tmp/
 # Fichiers locaux
 PROMPT.md
 test-webhook.js
+data/activite.json

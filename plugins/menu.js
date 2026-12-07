@@ -9,7 +9,7 @@ const RACINE = path.join(__dirname, "..");
 const LIMITE_LEGENDE = 4096; // Légende WhatsApp (image + texte).
 
 // Sections du menu, dans l'ordre demandé.
-const SECTIONS = ["BOT", "OWNER", "GROUPE", "FUN", "MÉDIA", "OUTILS", "LANGUES"];
+const SECTIONS = ["BOT", "OWNER", "GROUPE", "ISLAM", "FUN", "MÉDIA", "OUTILS", "INFOS", "LANGUES"];
 const AUTRES = "AUTRES";
 
 // Catégories utilisées par les plugins -> nom de section affiché.
@@ -20,11 +20,15 @@ const ALIAS = {
   proprietaire: "OWNER",
   groupe: "GROUPE",
   group: "GROUPE",
+  islam: "ISLAM",
+  religion: "ISLAM",
   fun: "FUN",
   media: "MÉDIA",
   outils: "OUTILS",
   outil: "OUTILS",
   tools: "OUTILS",
+  infos: "INFOS",
+  information: "INFOS",
   langue: "LANGUES",
   langues: "LANGUES",
   lang: "LANGUES",
@@ -168,11 +172,7 @@ export function genererMenu({ plugins, prefix = ".", pushName = "", sender = "" 
     const cmds = groupes.get(titre).sort((a, b) => a.name.localeCompare(b.name));
     if (!cmds.length) continue;
     blocs.push(
-      [
-        `┌───〔 ${titre} MENU 〕`,
-        ...cmds.map((p) => `│ ${prefix}${p.name}`),
-        "└──────────●",
-      ].join("\n")
+      [`< ${titre} MENU >`, ...cmds.map((p) => `| ${prefix}${p.name}`)].join("\n")
     );
   }
 

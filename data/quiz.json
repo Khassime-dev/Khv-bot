@@ -1,0 +1,92 @@
+[
+  {
+    "q": "Combien y a-t-il de continents ?",
+    "a": ["7", "sept"],
+    "exp": "Les 7 continents : Afrique, Amérique du Nord, Amérique du Sud, Asie, Europe, Océanie et Antarctique."
+  },
+  {
+    "q": "Quelle est la capitale de la France ?",
+    "a": ["paris"]
+  },
+  {
+    "q": "Combien de côtés a un triangle ?",
+    "a": ["3", "trois"]
+  },
+  {
+    "q": "Quelle est la plus grande planète du système solaire ?",
+    "a": ["jupiter"],
+    "exp": "Jupiter est une géante gazeuse : elle pourrait contenir plus de 1 300 Terres."
+  },
+  {
+    "q": "En quelle année l'homme a-t-il marché sur la Lune pour la première fois ?",
+    "a": ["1969"],
+    "exp": "Apollo 11, le 20 juillet 1969 : Neil Armstrong et Buzz Aldrin."
+  },
+  {
+    "q": "Combien de lettres a l'alphabet français ?",
+    "a": ["26", "vingt-six"]
+  },
+  {
+    "q": "Quel est le plus long fleuve de France ?",
+    "a": ["la loire", "loire"],
+    "exp": "La Loire parcourt environ 1 000 km, devant la Seine et la Garonne."
+  },
+  {
+    "q": "Combien de jours compte une année bissextile ?",
+    "a": ["366"],
+    "exp": "Le 29 février, tous les 4 ans (avec exceptions pour les années séculaires)."
+  },
+  {
+    "q": "Quelle est la capitale du Japon ?",
+    "a": ["tokyo"]
+  },
+  {
+    "q": "Combien de couleurs contient un arc-en-ciel ?",
+    "a": ["7", "sept"],
+    "exp": "Rouge, orange, jaune, vert, bleu, indigo, violet."
+  },
+  {
+    "q": "Quel animal est le symbole traditionnel de la paix ?",
+    "a": ["la colombe", "colombe", "une colombe"]
+  },
+  {
+    "q": "Combien de cordes a une guitare standard ?",
+    "a": ["6", "six"]
+  },
+  {
+    "q": "Quel est le plus grand océan du monde ?",
+    "a": ["le pacifique", "pacifique", "ocean pacifique"],
+    "exp": "L'océan Pacifique couvre environ un tiers de la surface de la Terre."
+  },
+  {
+    "q": "Qui a peint la Joconde ?",
+    "a": ["leonard de vinci", "leonardo da vinci", "da vinci"],
+    "exp": "Léonard de Vinci, entre 1503 et 1519, au musée du Louvre aujourd'hui."
+  },
+  {
+    "q": "Combien de minutes y a-t-il dans une heure ?",
+    "a": ["60", "soixante"]
+  },
+  {
+    "q": "Quel gaz les humains respirent-ils pour vivre ?",
+    "a": ["l'oxygene", "oxygene"],
+    "exp": "On expire principalement du dioxyde de carbone."
+  },
+  {
+    "q": "Quelle est la capitale de l'Italie ?",
+    "a": ["rome"]
+  },
+  {
+    "q": "Combien de joueurs compte une équipe de football sur le terrain ?",
+    "a": ["11", "onze"]
+  },
+  {
+    "q": "Combien de mois y a-t-il dans une année ?",
+    "a": ["12", "douze"]
+  },
+  {
+    "q": "Quelle couleur obtient-on en mélangeant du bleu et du jaune ?",
+    "a": ["vert", "le vert"],
+    "exp": "Bleu + jaune = vert, en peinture (synthèse soustractive)."
+  }
+]

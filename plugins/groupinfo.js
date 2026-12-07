@@ -3,6 +3,7 @@ import { groupCtx } from "../lib/group.js";
 export default {
   name: "groupinfo",
   category: "Groupe",
+  aliases: ["infogroupe", "ginfo"],
   desc: "Informations sur le groupe",
   run: async ({ sock, jid, sender }) => {
     const g = await groupCtx(sock, jid, sender);
