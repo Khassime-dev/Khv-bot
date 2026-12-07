@@ -18,19 +18,23 @@ npm run verify
 
 ## 4. Variables d'environnement
 Définis les variables dans l'onglet **Startup / Variables** du panneau (elles ont la priorité sur `config.env`) :
-- `PORT` : laisser vide ou mettre le port attribué par le panneau.
+- `SERVER_PORT` (ou `PORT`) : port du serveur web, `SERVER_PORT` prime ; laisse vide pour prendre celui attribué par le panneau (défaut `3000`). Le serveur écoute sur `0.0.0.0`, donc sur toutes les adresses de la machine.
 - `PAIRING_MODE=libre` (pairing sans clé) ou `cle`.
 - `MAX_SESSIONS`, `PAIRING_MAX_PER_HOUR`, `PAIRING_TTL_MINUTES` (valeurs par défaut : 20, 5, 5).
 - `OWNER_NUMBER` : ton numéro (il garde `.sessions` et `.delsession`).
 - `TZ` : ton fuseau horaire (ex. `Africa/Dakar`).
-- `PUBLIC_URL` : adresse publique de la page de pairing (optionnelle).
+- `PUBLIC_URL` : adresse publique de la page de pairing (optionnelle) — y mettre l'URL de ton sous-domaine.
 - La liste complète avec commentaires est dans **`.env.example`**.
 
 ## 5. Démarrer
 Clique sur **Start** dans le panneau. Le log affiche : port, mode, nombre de sessions et l'adresse de la page de pairing.
 
 ## 6. Page de pairing
-Ouvre `http://IP:PORT/` avec le **port attribué par le panneau** :
+Le serveur écoute sur `0.0.0.0` (port `SERVER_PORT`, sinon `PORT`, sinon `3000`). Deux façons d'ouvrir la page :
+- **Sous-domaine (recommandé)** : dans le panneau d'hébergement, active le **sous-domaine** de ton bot (onglet Domaines / Sous-domaine, associé au port du serveur). La page est alors accessible en public : `https://ton-sous-domaine/`.
+- **IP + port** : ouvre `http://IP:PORT/` avec le **port attribué par le panneau**.
+
+Une fois la page ouverte :
 1. saisis ton numéro **avec l'indicatif pays** (chiffres uniquement) ;
 2. clique sur « Obtenir le code » ;
 3. dans WhatsApp : **Appareils connectés > Connecter un appareil > Lier avec le numéro de téléphone**, puis saisis le code.

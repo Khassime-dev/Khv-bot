@@ -21,7 +21,8 @@ for (const dossier of ["data", "tmp"]) {
 }
 
 const MODE = String(process.env.PAIRING_MODE || "libre").trim().toLowerCase() === "cle" ? "cle" : "libre";
-const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 3000;
+// Même port que le serveur web (lib/web.js) : SERVER_PORT prime sur PORT, sinon 3000.
+const PORT = Number(process.env.SERVER_PORT || process.env.PORT) || 3000;
 const DRY_RUN = process.env.DRY_RUN === "1";
 const TTL_MINUTES = Number(process.env.PAIRING_TTL_MINUTES) || 5;
 const LOG_LEVEL = process.env.LOG_LEVEL || "silent";
