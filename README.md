@@ -1,5 +1,14 @@
 # 🤖 Khv-bot
 
+[![Guide](https://img.shields.io/badge/Guide-DEPLOY.md-1f6feb)](DEPLOY.md) [![Fork](https://img.shields.io/badge/Fork-_-f0883e)](https://github.com/Khassime-dev/Khv-bot/fork) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+**Liens rapides**
+
+| | |
+|---|---|
+| 🔧 **Déployer** | [Guide (DEPLOY.md)](DEPLOY.md) |
+| 🍴 **Fork** | [github.com/Khassime-dev/Khv-bot/fork](https://github.com/Khassime-dev/Khv-bot/fork) |
+
 Bot WhatsApp multiservice : menu complet, outils, gestion de groupes, médias, blagues, citations, plusieurs langues. Sans API Meta, tout se fait depuis ton numéro — et plusieurs numéros peuvent partager le même bot.
 
 ## ✨ Ce qu'il fait
@@ -29,9 +38,7 @@ Optionnel mais recommandé : `npm run verify` vérifie le projet **sans connexio
 Lance le bot.
 
 ### 3. Connecte ton WhatsApp
-1. Ouvre les **logs** de ton bot. Tu y trouveras une ligne :
-   `Page de pairing : http://IP:PORT/`
-   Ouvre cette adresse dans un navigateur (l'adresse peut être celle donnée par l'hébergeur, ou `PUBLIC_URL`).
+1. Ouvre la page de pairing de ton bot (adresse affichée dans les logs : `Page de pairing : http://IP:PORT/`), puis ouvre cette adresse dans un navigateur (l'adresse peut être celle donnée par l'hébergeur, ou `PUBLIC_URL`).
 2. Saisis ton numéro **avec l'indicatif**, sans le `+` (ex : `221771234567`), puis clique sur **Obtenir le code**.
    - En mode `PAIRING_MODE=cle` (sinon `libre`, le défaut) la page demande aussi une clé secrète : elle est dans `data/pair.key`, ou dans ta variable `PAIR_KEY`.
 3. Un code à 8 caractères s'affiche.
@@ -105,6 +112,16 @@ export default {
 - Sans `category` → la commande va dans **AUTRES** ; une catégorie inconnue crée sa section juste avant AUTRES.
 - Ajoute `owner: true` pour une commande réservée : elle n'apparaît que dans OWNER MENU, et seulement pour le propriétaire.
 
+## 👨‍💻 Pour les développeurs
+
+- **Auteur** : [Khassime-dev](https://github.com/Khassime-dev)
+- **Dépôt** : [Khassime-dev/Khv-bot](https://github.com/Khassime-dev/Khv-bot) — signale un bug via les **Issues**.
+- Vérifie le projet sans réseau : `npm run verify` (syntaxe, plugins, secrets, sessions).
+
+## 📜 Licence
+
+Ce projet est distribué sous licence MIT. Voir [LICENSE](LICENSE).
+
 ## ❓ Problèmes fréquents
 
 - **Je n'ai pas de clé** : en mode `libre` (défaut) il n'y en a pas ; en mode `cle`, elle est dans `data/pair.key`.
@@ -112,3 +129,7 @@ export default {
 - **Je dois me reconnecter après un redémarrage** : ton hébergeur efface les fichiers. Choisis un hébergeur qui conserve les dossiers `session_*`.
 - **Le bot ne répond plus après avoir lié un 2e appareil au même numéro** : WhatsApp a déconnecté la session — relie-la à nouveau depuis la page.
 - **Déploiement détaillé, migration de sessions, dépannage** : voir [DEPLOY.md](DEPLOY.md).
+
+---
+
+Développé par Khassime-dev · [Licence MIT](LICENSE)

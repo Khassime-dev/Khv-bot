@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "node index.js",
-    "verify": "node scripts/verify.js"
+    "verify": "node scripts/verify.js && node scripts/check-links.js --relatif",
+    "check-links": "node scripts/check-links.js"
   },
   "engines": {
     "node": ">=20"
@@ -15,9 +16,9 @@
     "type": "git",
     "url": "git+https://github.com/Khassime-dev/Khv-bot.git"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": ["whatsapp", "bot", "baileys", "multi-session"],
+  "author": "Khassime-dev",
+  "license": "MIT",
   "bugs": {
     "url": "https://github.com/Khassime-dev/Khv-bot/issues"
   },
