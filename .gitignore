@@ -175,3 +175,4 @@ tmp/
 PROMPT.md
 test-webhook.js
 data/activite.json
+data/status.json
